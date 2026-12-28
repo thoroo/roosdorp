@@ -4,12 +4,10 @@
 \alias{unload_libs}
 \title{Unloads packages from a pre-determined set.}
 \usage{
-unload_libs(lib, internal)
+unload_libs(lib)
 }
 \arguments{
-\item{lib}{Default NULL; See \code{install_libs()} for which sets are available.}
-
-\item{internal}{Default 'TRUE'; Whether to use internal pre-determined sets}
+\item{lib}{Package names or predefined package sets. See \code{install_libs()} for the available sets.}
 }
 \description{
 Unloads packages from a pre-determined set.

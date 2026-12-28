@@ -4,12 +4,10 @@
 \alias{load_libs}
 \title{Load packages from a pre-determined set.}
 \usage{
-load_libs(lib, internal)
+load_libs(lib)
 }
 \arguments{
-\item{lib}{Default NULL; See \code{install_libs()} for which sets are available.}
-
-\item{internal}{Default 'TRUE'; Whether to use internal pre-determined sets}
+\item{lib}{Package names or predefined package sets. See \code{install_libs()} for the available sets.}
 }
 \description{
 Load packages from a pre-determined set.

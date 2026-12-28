@@ -5,8 +5,7 @@
 #' `install_libs()` checks for packages (user input or pre-determined packages;
 #'   see below) and ask for permission to install if any are missing.
 #'
-#' @param lib Default 'all'; Vector of either package names or use internal sets
-#' @param internal Default 'TRUE'; Whether to use internal pre-determined sets
+#' @param lib Package names or predefined package sets. Defaults to `"all"` sets.
 #'
 #' @details
 #' "base"   - General-purpose packages and those improving quality of life in R programming
@@ -32,41 +31,23 @@
 #' @return NULL
 #'
 #' @export
-install_libs <- function(lib = "all", internal = TRUE) {
+install_libs <- function(lib = "all") {
 
   base::stopifnot('lib must be character vector' = base::is.character(lib))
 
-  if (internal) {
-    lib_names <- extract_libs(lib)
-  } else lib_names <- lib
+  lib_names <- resolve_libs(lib)
+  install_lib_names <- setdiff(lib_names, rownames(utils::installed.packages()))
 
-  if (purrr::is_empty(lib_names)) {
-    stop("Could not find valid grouping of packages.")
-  }
-
-  installed_indices <- base::which(lib_names %in% utils::installed.packages())
-  install_lib_names <- lib_names[-installed_indices]
-  n_libs <- length(install_lib_names)
-
-  if (n_libs == 0) {
+  if (length(install_lib_names) == 0L) {
     return(message("All packages already installed!"))
   }
 
-  # Create a message to prompt the user to install the missing libraries
-  if (n_libs > 2) {
-    libs_msg <- base::paste0(paste0(install_lib_names[1:(n_libs - 1)], collapse = ", "), ",")
-  } else {
-    libs_msg <- install_lib_names[1]
-  }
-
-  libs_msg <- base::paste("The following packages could not be found: ",
-    libs_msg,
-    "\n\r\n\rInstall missing packages?",
-    collapse = ""
+  libs_msg <- paste0(
+    "Install missing packages: ",
+    paste(install_lib_names, collapse = ", "),
+    "?"
   )
-
-  # Prompt the user to install the missing libraries
-  if (utils::winDialog(type = c("yesno"), libs_msg) == "YES") {
+  if (isTRUE(utils::askYesNo(libs_msg, default = FALSE))) {
     utils::install.packages(install_lib_names)
   }
 
@@ -74,7 +55,7 @@ install_libs <- function(lib = "all", internal = TRUE) {
 }
 
 #' Uninstalls packages from a pre-determined set
-#' @param lib Default NULL; Must explicitly state which set of packages.
+#' @param lib Default NULL; Must explicitly state which set of packages
 #'
 #' See `install_libs()` for further information.
 #'
@@ -101,22 +82,20 @@ remove_libs <- function(lib) {
 
 #' Load packages from a pre-determined set.
 #'
-#' @param lib Default NULL; See `install_libs()` for which sets are available.
-#' @param internal Default 'TRUE'; Whether to use internal pre-determined sets
+#' @param lib Package names or predefined package sets. See `install_libs()` for the available sets.
 #'
 #' @export
-load_libs <- function(lib, internal) {
-  handle_libs(lib, method = "load", internal = internal)
+load_libs <- function(lib) {
+  handle_libs(lib, method = "load")
 }
 
 #' Unloads packages from a pre-determined set.
 #'
-#' @param lib Default NULL; See `install_libs()` for which sets are available.
-#' @param internal Default 'TRUE'; Whether to use internal pre-determined sets
+#' @param lib Package names or predefined package sets. See `install_libs()` for the available sets.
 #'
 #' @export
-unload_libs <- function(lib, internal) {
-  handle_libs(lib, method = "unload", internal = internal)
+unload_libs <- function(lib) {
+  handle_libs(lib, method = "unload")
 }
 
 #' Retrieves and prints what the packages are in the pre-determined sets as a character vector
@@ -132,41 +111,46 @@ print_libs <- function(group = 'all') {
 
 #' Function to handle input and either load or unload packages
 #'
-#' @param lib List of package names
+#' @param lib Package names or predefined package sets
 #' @param method Whether to load or unload packages
 #'
 #' @noRd
-handle_libs <- function(lib, method, internal) {
+handle_libs <- function(lib, method) {
   is_lib_null(lib)
 
-  if (internal) lib_names <- extract_libs(lib)
-  else lib_names <- lib
-
-  for (package in lib_names) {
+  for (package in unique(resolve_libs(lib))) {
     if (method == "load") {
       require(package, character.only = TRUE)
-    } else if (method == "unload") {
-      detach(package, character.only = TRUE)
+    } else {
+      package_env <- paste0("package:", package)
+      if (package_env %in% search()) {
+        detach(package_env, character.only = TRUE)
+      }
     }
   }
 }
 
+#' Resolve a vector of package names or predefined package sets
+#'
+#' @noRd
+resolve_libs <- function(lib) {
+  if (all(lib %in% c("all", names(packages)))) extract_libs(lib)
+  else lib
+}
+
 #' Function to extract package names from a pre-determined set of data
 #'
-#' @param lib List of package names
+#' @param lib Package set names
 #'
 #' @noRd
 extract_libs <- function(lib) {
-  if (any(lib == "all")) {
-    lib_names <- unname(unlist(packages))
-  } else {
-    lib_names <- unname(unlist(packages[[lib]]))
-  }
+  if ("all" %in% lib) lib <- names(packages)
+  unlist(packages[lib], use.names = FALSE)
 }
 
 #' Function that terminates parent function if lib is NULL
 #'
-#' @param lib List of package names
+#' @param lib Package names or predefined package sets
 #'
 #' @noRd
 is_lib_null <- function(lib) {

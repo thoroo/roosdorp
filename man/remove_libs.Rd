@@ -7,7 +7,7 @@
 remove_libs(lib)
 }
 \arguments{
-\item{lib}{Default NULL; Must explicitly state which set of packages.
+\item{lib}{Default NULL; Must explicitly state which set of packages
 
 See \code{install_libs()} for further information.}
 }
