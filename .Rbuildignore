@@ -2,5 +2,7 @@
 ^\.Rproj\.user$
 ^LICENSE\.md$
 ^README\.Rmd$
-^.RProfile
+^\.Rprofile$
 ^ToDo\.md$
+^renv$
+^renv\.lock$
