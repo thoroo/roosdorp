@@ -1,0 +1,48 @@
+name: R-CMD-check
+
+'on':
+  push:
+    branches: [main]
+    paths-ignore:
+      - '*.md'
+      - README.Rmd
+      - 'docs/**'
+      - 'man/**'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '*.md'
+      - README.Rmd
+      - 'docs/**'
+      - 'man/**'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.os }} (R ${{ matrix.r }})
+    runs-on: ${{ matrix.os }}
+    env:
+      RENV_CONFIG_AUTOLOADER_ENABLED: 'false'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        r: ['4.5', release]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          r-version: ${{ matrix.r }}
+      - uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+      - uses: r-lib/actions/check-r-package@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          args: '"--no-manual"'

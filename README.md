@@ -4,6 +4,11 @@
 # roosdorp
 
 <!-- badges: start -->
+
+[![R-CMD-check](https://github.com/thoroo/roosdorp/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main&event=push)](https://github.com/thoroo/roosdorp/actions/workflows/R-CMD-check.yaml)
+[![R version >= 4.1.0](https://img.shields.io/badge/R%20version-%3E%3D%204.1.0-276DC3?logo=r)](DESCRIPTION)
+[![License:
+MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 <!-- badges: end -->
 
 The purpose of the package roosdorp is to compile a set of useful
